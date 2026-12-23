@@ -158,6 +158,13 @@ export function carton(parent: T.Group) {
     );
   }
   const mouth = group(neck, "Opening", 0, 0, 0.14);
+  // Single-use membrane recessed inside the threaded neck, below the lid.
+  const seal = group(neck, "Pull-ring membrane");
+  mesh(seal, new T.CylinderGeometry(0.139, 0.139, 0.012, 48), board("#89aac7")).rotation.x = half;
+  mesh(seal, new T.TorusGeometry(0.13, 0.006, 8, 48), plastic);
+  const tab = group(seal, "Pull tab", 0, 0.094, 0.014);
+  mesh(tab, new T.BoxGeometry(0.05, 0.039, 0.028), plastic);
+  mesh(tab, new T.TorusGeometry(0.092, 0.019, 12, 48), plastic, 0, -0.092, 0.01);
   const cap = group(neck, "Screw cap");
   const lid = mesh(
     cap,
@@ -198,6 +205,7 @@ export function carton(parent: T.Group) {
   const anchors = [
     group(faces[3], "Paper", -0.39, 0.61, 0.02),
     cap,
+    tab,
     group(faces[1], "Campaign", 0.4, 0.34, 0.02),
     group(faces[2], "Scan", 0.32, -0.17, 0.02),
     packet,
@@ -218,6 +226,7 @@ export function carton(parent: T.Group) {
       design: number,
       pour: number,
       plant: number,
+      open: number,
     ) {
       const step = (a: number, b: number) =>
         T.MathUtils.smootherstep(fold, a, b);
@@ -244,6 +253,13 @@ export function carton(parent: T.Group) {
         0.106 + 0.68 * lift,
       );
       cap.rotation.set(-0.35 * free * (1 - pour), 0, lift * Math.PI * 5);
+      // Separate the seal for the exploded view, then remove it once before pouring.
+      const exploded = step(0.45, 1);
+      seal.visible = open < 1;
+      seal.position.set(-0.5 * exploded, 0.18 * exploded + 0.3 * open, 0.068 + 0.38 * exploded + 0.5 * open);
+      seal.rotation.set(-0.25 * exploded, 0.25 * exploded, -0.32 * exploded);
+      tab.rotation.x = -0.34 * exploded - 1.08 * open;
+      seal.scale.setScalar((1 + 0.72 * exploded) * (1 - T.MathUtils.smoothstep(open, 0.65, 1)));
       packet.position.set(
         (-0.26 + 1.19 * plant) * detach,
         -0.94 - (0.59 - 0.53 * plant) * detach,

@@ -3,11 +3,9 @@ import { Editions } from "@/components/Story";
 import Showcase from "@/components/Showcase";
 import ProductExperience from "@/components/product-experience/ProductExperience";
 import Header, { Logo } from "@/components/Header";
-import Gallery from "@/components/Gallery";
 import { Campaign, Designer } from "@/components/Campaign";
 import { email, faq, venues, services } from "@/data/site";
 import {
-  ArrowDown,
   ArrowUpRight,
   Droplet,
   ScanQrCode,
@@ -53,8 +51,8 @@ export default function Home() {
               <a className="pill" href="#quote">
                 Get a quote
               </a>
-              <a className="pill outline" href="#prototype">
-                See the prototype
+              <a className="pill outline" href="#design">
+                Design your carton
               </a>
             </div>
             <ul className="specs">
@@ -166,40 +164,6 @@ export default function Home() {
           ))}
         </section>
         <Editions />
-        <section className="split anatomy" id="prototype">
-          <Gallery />
-          <div>
-            <small>Prototype gallery · 500 ml</small>
-            <h2>
-              The original <em>prototype.</em>
-            </h2>
-            <p>
-              The paper-based body folds into a sealed ridge, with a screw cap
-              on one slope. Each flat side gives a brand room for a message, a
-              design or a campaign code.
-            </p>
-            <p>
-              These photos show our first samples. The printed labels are
-              drafts, not certifications or final specifications.
-            </p>
-            <dl>
-              {[
-                ["Body", "Paper-based"],
-                ["Closure", "Screw cap"],
-                ["Campaign", "Up to four panels"],
-                ["Seed component", "For planting separately"],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <a className="pill" href="#design">
-              Try your artwork <ArrowDown />
-            </a>
-          </div>
-        </section>
         <section id="journey" className="mint">
           <small>How it works</small>
           <h2>
@@ -214,40 +178,6 @@ export default function Home() {
               </article>
             ))}
           </div>
-        </section>
-        <section id="advertise" className="split dark">
-          <div>
-            <small>For advertisers</small>
-            <h2>
-              Put your brand <em>in their hands.</em>
-            </h2>
-            <p>
-              Choose the audience, the venue and the panels. Print an offer on
-              one side and use a QR code to take people straight to your
-              campaign.
-            </p>
-            <p>
-              We plan to add distribution reports, scan counts and conversion
-              tracking after the pilot.
-            </p>
-            <a href="#quote" className="pill">
-              Estimate your campaign <ArrowUpRight />
-            </a>
-          </div>
-          <figure>
-            <video
-              aria-label="A hand turns the sample carton to reveal its advertising panels"
-              muted
-              playsInline
-              controls
-              preload="none"
-              poster="/photo4.jpeg"
-              src="/prototype.mp4"
-            />
-            <figcaption>
-              Prototype film · A turn around the printed panels
-            </figcaption>
-          </figure>
         </section>
         <Designer />
         <section id="distribution" className="dark">
@@ -389,7 +319,7 @@ export default function Home() {
           </div>
           <div>
             <strong>Campaigns</strong>
-            <a href="#advertise">Advertising</a>
+            <a href="#campaigns">Advertising</a>
             <a href="#distribution">Distribution</a>
             <a href="#quote">Get a quote</a>
           </div>

@@ -10,7 +10,7 @@ export const chapters = [
     "Inside the design.",
     "Follow the folds from the sealed ridge to the base.",
   ],
-  [38, "Product anatomy.", "Five details, one carton."],
+  [38, "Product anatomy.", "Six details, one carton."],
   [48, "Back into shape.", "The panels fold together to form a 500 ml carton."],
   [
     56,
@@ -24,13 +24,13 @@ export const chapters = [
   ],
   [
     77,
-    "The Last Sip.",
-    "Twist off the cap and pour. Keep the seed pouch dry until you’re ready to plant.",
+    "Plant the seed.",
+    "Remove the seed pouch and tuck a seed just below the surface of the soil.",
   ],
   [
-    86,
+    84,
     "Last Sip. First Leaf.",
-    "Give your seed a little soil, water and care. See what grows.",
+    "Pour the last sip onto the soil. With light, time and care, a seedling can emerge.",
   ],
   [
     96,
@@ -42,9 +42,13 @@ export const chapters = [
 export const anatomy = [
   [
     "Paper-Based Body",
-    "A printable carton structure designed to carry water and communicate brand stories.",
+    "Paperboard gives the carton its shape and holds the print.",
   ],
-  ["Resealable Cap", "Designed for convenient drinking on the go."],
+  ["Resealable Cap", "Twist the cap back on between sips."],
+  [
+    "Pull-Ring Seal",
+    "A second barrier under the cap. Pull the ring to break the seal.",
+  ],
   [
     "Advertising Panels",
     "Dedicated surfaces where brands can connect with everyday consumers.",

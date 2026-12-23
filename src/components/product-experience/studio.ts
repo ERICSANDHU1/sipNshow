@@ -1,6 +1,6 @@
 import * as T from "three";
 import { carton, group, mesh } from "./carton";
-import { nature } from "./nature";
+import { nature, bedX, bedY } from "./nature";
 
 const s = T.MathUtils.smootherstep;
 const pi = Math.PI;
@@ -60,13 +60,14 @@ export function createStudio(canvas: HTMLCanvasElement) {
     world,
     new T.PlaneGeometry(2.25, 0.37),
     shadowMat.clone(),
-    0.9,
-    -1.4,
+    bedX,
+    bedY - 0.04,
     -0.35,
   );
   const v = new T.Vector3();
   const parked = new T.Vector3();
   const inverseNeck = new T.Quaternion();
+  const pouchAngle = new T.Quaternion().setFromEuler(new T.Euler(0.1, -0.22, -0.55));
   const restingAngle = new T.Quaternion().setFromEuler(
     new T.Euler(-0.58, 0.26, -0.29),
   );
@@ -91,11 +92,12 @@ export function createStudio(canvas: HTMLCanvasElement) {
     const pulse = (a: number, b: number, c: number, d: number) =>
       range(a, b) - range(c, d);
     const unfold = pulse(24, 37, 48.6, 54.9);
-    const lift = pulse(22, 25.8, 54.1, 56) + pulse(77.1, 78.65, 84.95, 86.25);
-    const pitch = pulse(78.85, 80.65, 83.95, 85.15);
+    const lift = pulse(22, 25.8, 54.1, 56) + pulse(83, 84.6, 92.7, 94.3);
+    const pitch = pulse(84.6, 86.6, 90.9, 93.1);
     const show = pulse(53, 58, 76, 78);
     const scan = pulse(67, 70, 75.5, 78);
-    const plant = range(86, 90);
+    const plant = range(76.8, 79.6);
+    const detach = pulse(78.6, 80.3, 82.6, 84.2);
     const close = range(95, 98);
     const zoom = pulse(9, 13, 20, 24);
     const flat = pulse(22, 33, 48.4, 55.7);
@@ -114,8 +116,8 @@ export function createStudio(canvas: HTMLCanvasElement) {
         (pi / 2 - 0.52) * range(55, 59) -
         (pi / 2) * range(67, 71) +
         (pi + 0.77) * range(75.5, 78.6) +
-        0.67 * range(86, 88) -
-        1.94 * range(91, 98),
+        0.67 * pulse(77, 79, 83.4, 85.6) -
+        1.27 * range(91, 96),
       -1.89 * pitch,
     );
     const span =
@@ -124,15 +126,15 @@ export function createStudio(canvas: HTMLCanvasElement) {
       0.95 * flat -
       0.29 * show -
       0.67 * scan -
-      0.51 * pitch -
-      0.34 * plant +
-      0.25 * close;
-    const fit = small
-      ? Math.max(
-          span,
-          (2.8 + 2.05 * flat + 1.1 * pitch + 1.1 * plant) / camera.aspect,
-        )
-      : Math.max(span, (flat * 9.1) / camera.aspect);
+      0.32 * plant +
+      0.24 * pitch;
+    // Reserve the entire pour, including the mound, inside the illustration area.
+    const fit = Math.max(
+      span,
+      (small
+        ? 2.8 + 2.05 * flat + 1.7 * plant + 0.65 * pitch
+        : Math.max(flat * 9.1, plant * (7.1 + pitch))) / camera.aspect,
+    );
     camera.position.set(0, 0, fit / (2 * Math.tan((11 * pi) / 180)));
     camera.updateMatrixWorld();
     const across = fit * camera.aspect;
@@ -142,26 +144,37 @@ export function createStudio(canvas: HTMLCanvasElement) {
         (0.06 * (1 - flat) -
           0.25 * show -
           0.075 * scan +
-          0.055 * pitch +
-          0.04 * plant);
+          0.02 * pitch +
+          0.11 * plant);
     world.position.y = -0.1;
+    pivot.scale.setScalar(1 - 0.14 * plant - 0.07 * pitch);
     pivot.position.set(
-      -0.5 * unfold - 0.32 * pitch - 0.76 * plant - (small ? 0.38 * scan : 0),
-      -0.84 * (1 - range(0, 9)) + 0.31 * pitch + 0.51 * (plant - close),
+      -0.5 * unfold - 0.22 * pitch - 0.78 * plant - (small ? 0.38 * scan : 0),
+      -0.84 * (1 - range(0, 9)) + 0.87 * pitch + 0.13 * (plant - close),
       0,
     );
     model.pose(
       unfold,
       lift,
-      pulse(31, 37, 48, 51) + pulse(86, 89, 91.2, 94),
+      pulse(31, 37, 48, 51),
       design,
       range(76, 77),
       plant,
+      range(84.1, 85.4),
     );
+    if (detach > 0) {
+      // Move the pouch out of carton space so the seed falls vertically.
+      parked.set(bedX, 0.65, 0.16);
+      world.localToWorld(parked);
+      const side = model.faces[3];
+      model.packet.position.lerp(side.worldToLocal(parked), detach);
+      side.getWorldQuaternion(inverseNeck).invert().multiply(pouchAngle);
+      model.packet.quaternion.slerp(inverseNeck, detach);
+    }
     // Park the loose cap in studio space, independent of the tilting spout.
-    const parkedWeight = pulse(77.86, 78.83, 85.15, 85.78);
+    const parkedWeight = pulse(83.6, 84.6, 93.1, 93.9);
     if (parkedWeight > 0) {
-      parked.set(small ? 1.04 : 1.35, 1.42, 0.18);
+      parked.set(1.49, 1.52, 0.18);
       world.localToWorld(parked);
       model.cap.position.lerp(model.neck.worldToLocal(parked), parkedWeight);
       model.neck
@@ -173,9 +186,9 @@ export function createStudio(canvas: HTMLCanvasElement) {
     shadow.position.set(pivot.position.x + 0.12, -1.52, -0.33);
     shadow.scale.x = 1 + 0.4 * flat;
     shadowMat.opacity =
-      0.77 - 0.59 * flat - 0.65 * pitch - 0.46 * (plant - close);
-    earthShadow.visible = p > 87;
-    earthShadow.scale.setScalar(range(87, 90));
+      0.77 - 0.59 * flat - 0.47 * pitch - 0.25 * (plant - close);
+    earthShadow.visible = p > 77;
+    earthShadow.scale.setScalar(range(77, 79.6));
     grow(p, model.mouth, model.packet);
     renderer.render(scene, camera);
     const project = (obj: T.Object3D) => {

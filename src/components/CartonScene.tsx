@@ -15,7 +15,6 @@ import { detailArt, editions, printPanel } from "./cartonArt";
 
 export type Motion = {
   turn: number;
-  progress: number;
   recede: number;
   reduced: boolean;
 };
@@ -134,7 +133,6 @@ export function Carton({
           </group>
         </group>
       ))}
-      {index === 3 && <Detail kind="seed" />}
       <group name="roof">
         {[0, Math.PI].map((angle) => (
           <group key={angle} position-y={half} rotation-y={angle}>
@@ -203,7 +201,7 @@ export function Carton({
 function Lineup({ motion, ready, failed }: Props) {
   const root = useRef<Group>(null);
   const { invalidate, gl } = useThree();
-  const pose = useRef({ progress: 0, turn: 0, start: -1 });
+  const pose = useRef({ turn: 0, start: -1 });
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.addEventListener("webglcontextlost", failed);
@@ -229,16 +227,6 @@ function Lineup({ motion, ready, failed }: Props) {
       : Math.min(1, (clock.elapsedTime - current.start) / 1.25);
     const blend = target.reduced ? 1 : 1 - Math.exp(-12 * Math.min(delta, 0.1));
     current.turn += (target.turn - current.turn) * blend;
-    current.progress += (target.progress - current.progress) * blend;
-    const phase = current.progress;
-    const p = Math.min(1, phase / 0.38);
-    const roof = ease((phase - 0.38) / 0.15);
-    const panel = ease((phase - 0.53) / 0.16);
-    const code = ease((phase - 0.69) / 0.15);
-    const seed = ease((phase - 0.84) / 0.16);
-    const spread = ease((phase - 0.31) / 0.23);
-    const fan = ease(p / 0.69),
-      zoom = ease((p - 0.23) / 0.63);
     const compact = viewport.width / viewport.height < 1.95;
     const unit = Math.min(
       viewport.width / (compact ? 5.7 : 8.1),
@@ -249,39 +237,17 @@ function Lineup({ motion, ready, failed }: Props) {
         d = Math.abs(j);
       item.visible = !compact || d < 3;
       const intro = 1 - ease((t - d * 0.058) / 0.81);
-      const center = d === 0;
-      const scale = unit * (1 - 0.078 * d);
-      const baseSize = center
-        ? MathUtils.lerp(
-            unit,
-            Math.min(viewport.height / 4.12, viewport.width / 2.6),
-            zoom,
-          )
-        : scale * (1 - 0.49 * fan);
-      const explodedSize = Math.min(
-        viewport.height / 4.94,
-        viewport.width / 6.55,
-      );
-      const size = center
-        ? MathUtils.lerp(baseSize, explodedSize, roof)
-        : baseSize;
+      const size = unit * (1 - 0.078 * d);
       item.scale.setScalar(size);
       item.position.set(
-        j * unit * (1.06 - 0.035 * d + fan * 0.62) +
-          Math.sign(j) * spread * viewport.width * 0.65,
-        -size * (0.285 + 0.08 * zoom + 0.29 * roof) -
-          unit * (0.083 * d + intro * 0.4) +
-          (!center ? Math.sin(j * 3.7) * fan * unit * 0.62 : 0),
+        j * unit * (1.06 - 0.035 * d),
+        -size * 0.285 - unit * (0.083 * d + intro * 0.4),
         -d * unit,
       );
       item.rotation.set(
-        0.105 + 0.06 * zoom + intro * 0.23,
-        -0.24 +
-          j * 0.165 +
-          intro * 0.95 +
-          current.turn +
-          (center ? Math.PI * 2 * zoom : j * fan * 2.25),
-        -j * (0.018 + fan * 0.19),
+        0.105 + intro * 0.23,
+        -0.24 + j * 0.165 + intro * 0.95 + current.turn,
+        -j * 0.018,
       );
       const exit = target.recede;
       if (exit > 0) {
@@ -296,35 +262,8 @@ function Lineup({ motion, ready, failed }: Props) {
         item.rotation.z += Math.sin(i) * exit * 0.32;
         item.scale.multiplyScalar(1 - drift);
       }
-      const lid = item.getObjectByName("lid")!;
-      lid.position.y = center ? 0.52 * ease((p - 0.73) / 0.27) : 0;
-      lid.position.x = -lid.position.y * 0.72;
-      lid.rotation.y = lid.position.y * 14;
-      if (center) {
-        item.getObjectByName("roof")!.position.y = 0.54 * roof;
-        const ad = item.getObjectByName("panel1")!;
-        ad.position.z = 0.501 + 1.04 * panel;
-        ad.rotation.y = -1.24 * panel;
-        const badge = ad.getObjectByName("code")!;
-        badge.position.set(1.12 * code, 0.35 * code, 0.27 * code);
-        badge.scale.setScalar(1 + 0.72 * code);
-        badge.rotation.y = -0.28 * code;
-        const packet = item.getObjectByName("seed")!;
-        packet.visible = seed > 0.001;
-        packet.position.set(
-          -1.65 * seed,
-          -0.77 + 0.82 * seed,
-          -0.55 + 0.58 * seed,
-        );
-        packet.rotation.set(0, 0.38 * seed, 0.16 * seed);
-      }
     });
-    if (
-      t < 1 ||
-      Math.abs(target.turn - current.turn) > 0.0001 ||
-      Math.abs(target.progress - current.progress) > 0.0001
-    )
-      invalidate();
+    if (t < 1 || Math.abs(target.turn - current.turn) > 0.0001) invalidate();
   });
   return (
     <group ref={root}>

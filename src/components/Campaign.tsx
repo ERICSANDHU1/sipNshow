@@ -4,8 +4,8 @@ import dynamic from "next/dynamic";
 import { SceneBoundary } from "./Showcase";
 const Preview = dynamic(() => import("./PrintPreview"), { ssr: false });
 const faces = ["Front", "Right", "Back", "Left"];
-import { email, rate, venues } from "@/data/site";
-import { ArrowUpRight } from "lucide-react";
+import { designer, email, rate, venues } from "@/data/site";
+import { ArrowUpRight, Rotate3D } from "lucide-react";
 
 const types = [
   "Advertise with us",
@@ -20,6 +20,7 @@ export function Designer() {
   const [visible, show] = useState(false);
   const [broken, setBroken] = useState(false);
   const [angle, rotate] = useState(0);
+  const drag = useRef<{ id: number; x: number; angle: number } | null>(null);
   const fail = useCallback(() => setBroken(true), []);
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -40,86 +41,84 @@ export function Designer() {
   const [panel, setPanel] = useState("Front");
   return (
     <section id="design" className="split mint">
-      <div>
+      <div className="designer-intro">
         <small>Custom branding</small>
         <h2>Design your carton.</h2>
-        <p>
-          Choose a face and add your artwork. Rotate the 500 ml carton to check
-          the placement. Your logo stays on this device.
-        </p>
-        <form
-          onReset={() => {
-            setLogo("");
-            setLine("Your brand here");
-            setColour("#082d55");
-            setPanel("Front");
-            rotate(0);
-            setBroken(false);
-          }}
-        >
-          <label>
-            Campaign text
-            <input
-              maxLength={42}
-              value={line}
-              onChange={(e) => setLine(e.target.value)}
-            />
-          </label>
-          <label>
-            Ink colour
-            <input
-              type="color"
-              value={colour}
-              onChange={(e) => setColour(e.target.value)}
-            />
-          </label>
-          <label>
-            Logo (PNG or JPEG)
-            <input
-              type="file"
-              accept="image/png,image/jpeg"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                setLogo("");
-                setBroken(false);
-                if (!file) return;
-                if (
-                  !["image/png", "image/jpeg"].includes(file.type) ||
-                  file.size > 5000000
-                ) {
-                  alert("Choose a PNG or JPEG under 5 MB.");
-                  e.target.value = "";
-                  return;
-                }
-                const reader = new FileReader();
-                reader.onload = () => {
-                  if (e.target.files?.[0] === file)
-                    setLogo(String(reader.result));
-                };
-                reader.readAsDataURL(file);
-              }}
-            />
-          </label>
-          <label>
-            Panel
-            <select
-              value={panel}
-              onChange={(e) => {
-                setPanel(e.target.value);
-                rotate(0);
-              }}
-            >
-              {faces.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <button type="reset">Reset design</button>
-          <a className="pill" href="#quote">
-            Get a Quote
-          </a>
-        </form>
+        <p>{designer.intro}</p>
       </div>
+      <form
+        onSubmit={(event) => event.preventDefault()}
+        onReset={() => {
+          setLogo("");
+          setLine("Your brand here");
+          setColour("#082d55");
+          setPanel("Front");
+          rotate(0);
+          setBroken(false);
+        }}
+      >
+        <label>
+          Campaign text
+          <input
+            maxLength={42}
+            value={line}
+            onChange={(e) => setLine(e.target.value)}
+          />
+        </label>
+        <label>
+          Ink colour
+          <input
+            type="color"
+            value={colour}
+            onChange={(e) => setColour(e.target.value)}
+          />
+        </label>
+        <label>
+          Logo (PNG or JPEG)
+          <input
+            type="file"
+            accept="image/png,image/jpeg"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              setLogo("");
+              setBroken(false);
+              if (!file) return;
+              if (
+                !["image/png", "image/jpeg"].includes(file.type) ||
+                file.size > 5000000
+              ) {
+                alert("Choose a PNG or JPEG under 5 MB.");
+                e.target.value = "";
+                return;
+              }
+              const reader = new FileReader();
+              reader.onload = () => {
+                if (e.target.files?.[0] === file)
+                  setLogo(String(reader.result));
+              };
+              reader.readAsDataURL(file);
+            }}
+          />
+        </label>
+        <label>
+          Panel
+          <select
+            value={panel}
+            onChange={(e) => {
+              setPanel(e.target.value);
+              rotate(0);
+            }}
+          >
+            {faces.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <button type="reset">Reset design</button>
+        <a className="pill" href="#quote">
+          {designer.quote} <ArrowUpRight size={18} />
+        </a>
+      </form>
       <div className="studio" ref={stage}>
         <div className="studio-meta">
           <span>500 ml / {panel}</span>
@@ -127,7 +126,23 @@ export function Designer() {
         </div>
         {visible && !broken ? (
           <>
-            <div className="studio-stage">
+            <div
+              className="studio-stage"
+              role="group"
+              aria-label={designer.preview}
+              onPointerDown={(event) => {
+                if (!event.isPrimary || event.button !== 0) return;
+                drag.current = { id: event.pointerId, x: event.clientX, angle };
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => {
+                const start = drag.current;
+                if (!start || start.id !== event.pointerId) return;
+                const turn = (event.clientX - start.x) * 360 / event.currentTarget.clientWidth;
+                rotate(Math.round(((start.angle + turn + 540) % 360 + 360) % 360 - 180));
+              }}
+              onLostPointerCapture={() => { drag.current = null; }}
+            >
               <SceneBoundary failed={fail}>
                 <Preview
                   logo={logo}
@@ -138,6 +153,12 @@ export function Designer() {
                   failed={fail}
                 />
               </SceneBoundary>
+            </div>
+            <div className="studio-hint">
+              <Rotate3D size={17} aria-hidden="true" />
+              <span>{designer.hint}</span>
+              <span>{designer.touchHint}</span>
+              <span>{designer.manualHint}</span>
             </div>
             <label className="rotation">
               Rotate

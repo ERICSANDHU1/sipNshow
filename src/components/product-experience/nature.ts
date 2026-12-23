@@ -2,8 +2,10 @@ import * as T from "three";
 import { board, group, mesh } from "./carton";
 
 const smooth = T.MathUtils.smoothstep;
+export const bedX = 1.12, bedY = -1.38;
 export function nature(parent: T.Group, compact: boolean) {
-  const garden = group(parent, "Germination", 0.85, -1.38, 0);
+  const garden = group(parent, "Germination", bedX, bedY, 0);
+  const wetSoil = new T.Color("#342019");
   const soil = board("#563725");
   mesh(garden, new T.SphereGeometry(0.74, 32, 16), soil).scale.set(
     1,
@@ -117,13 +119,13 @@ export function nature(parent: T.Group, compact: boolean) {
   const point = new T.Vector3();
   const origin = new T.Vector3();
   return (p: number, mouth: T.Object3D, pouch: T.Object3D) => {
-    const grow = smooth(p, 92, 96.6);
-    garden.visible = p > 87;
-    garden.scale.setScalar(smooth(p, 87, 89.7));
+    const grow = smooth(p, 91.3, 95.65);
+    garden.visible = p > 77;
+    garden.scale.setScalar(smooth(p, 77, 79.6));
     sprout.visible = grow > 0;
     sprout.scale.set(0.4 + 0.6 * grow, grow * 1.24, 0.4 + 0.6 * grow);
     leaves.forEach((leaf, i) => {
-      const open = smooth(p, 93.3 + i * 0.36, 96.4 + i * 0.25);
+      const open = smooth(p, 92.6 + i * 0.36, 95.4 + i * 0.25);
       leaf.rotation.set(
         0.56,
         -0.25 + i * 0.46,
@@ -131,26 +133,31 @@ export function nature(parent: T.Group, compact: boolean) {
       );
       leaf.scale.setScalar(0.015 + open * (i ? 0.91 : 1));
     });
-    seed.visible = p > 89 && p < 92;
+    seed.visible = p >= 80.3 && p < 82.6;
     if (seed.visible) {
       pouch.getWorldPosition(origin);
       parent.worldToLocal(origin);
-      seed.position
-        .copy(origin)
-        .lerp(point.set(0.85, -1.32, 0.06), smooth(p, 89, 91.6));
-      seed.rotation.z = p * 3;
+      const fall = T.MathUtils.clamp((p - 80.3) / 2.2, 0, 1);
+      seed.position.copy(origin).lerp(point.set(bedX, bedY + 0.06, 0), fall * fall);
+      seed.rotation.z = fall * 7;
     }
-    const pouring = p > 80.42 && p < 84.04;
+    const start = smooth(p, 89.65, 90.85);
+    const end = smooth(p, 86.6, 87.8);
+    const pouring = end > start;
     stream.visible = pouring;
     mouth.getWorldPosition(origin);
     parent.worldToLocal(origin);
-    const start = smooth(p, 83.16, 84.04),
-      end = smooth(p, 80.42, 81.51);
+    // A fixed landing point and accelerating descent keep the arc on the seed.
+    const run = bedX - origin.x;
+    const height = origin.y - (bedY + 0.12);
+    function angle(t: number) {
+      return Math.atan2(run, height * (0.32 + 1.36 * t));
+    }
     function flow(t: number) {
       return point.set(
-        origin.x + 1.32 * t + 0.015 * t * Math.sin(35 * t - p * 10),
-        origin.y - 0.92 * t - 3.65 * t * t,
-        origin.z + 0.69 * t,
+        origin.x + run * t + 0.04 * t * (1 - t) * Math.sin(35 * t - p * 10),
+        origin.y - height * t * (0.32 + 0.68 * t),
+        origin.z * (1 - t),
       );
     }
     if (pouring) {
@@ -160,7 +167,7 @@ export function nature(parent: T.Group, compact: boolean) {
         flow(t);
         const r =
           (0.099 / Math.sqrt(1 + 4.4 * t)) * Math.min(1, (end - start) * 6);
-        const a = Math.atan2(1.32, 0.92 + 7.3 * t);
+        const a = angle(t);
         for (let i = 0; i <= segments; i++) {
           const theta = (i * 2 * Math.PI) / segments;
           const radius =
@@ -180,25 +187,21 @@ export function nature(parent: T.Group, compact: boolean) {
       pos.needsUpdate = true;
       tube.computeVertexNormals();
     }
+    // Tiny impact droplets appear only while water reaches the soil.
+    const wet = smooth(p, 87.65, 90.9);
+    soil.color.set("#563725").lerp(wetSoil, wet);
     drops.forEach((d, i) => {
-      const t = ((p - 80) * 0.73 + i * 0.29) % 1;
-      const rain = p > 90.9 && p < 93.3;
-      d.visible = rain || (pouring && t > start && t < end && t > 0.19);
-      if (rain) {
-        const f = (p - 90.9 - i * 0.105) / 1.5;
-        d.visible = f > 0 && f < 1;
-        d.position.set(
-          0.85 + 0.23 * Math.sin(i * 7),
-          0.24 - 1.51 * f * f,
-          0.08,
-        );
-      } else if (d.visible) {
-        d.position.copy(flow(t));
-        d.position.x += 0.25 * Math.sin(i * 76) * t;
-        d.position.z += 0.1;
-      }
-      d.rotation.z = rain ? 0 : Math.atan2(1.32, 0.92 + 7.3 * t);
-      d.scale.set(0.36 + 0.21 * rand(i), 0.57 + 0.52 * rand(i), 0.43);
+      const cycle = (p - 87.8) * 1.6 - i / drops.length;
+      const t = cycle - Math.floor(cycle);
+      d.visible = cycle >= 0 && p < 91.3 && p - t / 1.6 <= 90.85;
+      if (!d.visible) return;
+      const radius = (0.14 + 0.2 * rand(i)) * t;
+      d.position.set(
+        bedX + radius * Math.cos(i * 2.4),
+        bedY + 0.14 + (0.42 + 0.48 * rand(i)) * t * (1 - t),
+        radius * Math.sin(i * 2.4),
+      );
+      d.scale.setScalar((0.4 + 0.3 * rand(i)) * (1 - t * t));
     });
   };
 }

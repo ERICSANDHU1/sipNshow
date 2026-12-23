@@ -23,7 +23,7 @@ export const navigation = {
       id: "product",
       links: [
         ["Water cartons", "product"],
-        ["500 ml prototype", "prototype"],
+        ["Explore in 3D", "experience"],
         ["Sip. Scan. Grow.", "journey"],
         ["Custom branding", "design"],
       ],
@@ -36,7 +36,7 @@ export const navigation = {
         ...venues.map((venue, index) => [venue, "venue" + index] as const),
       ],
     },
-    { label: "Advertise with us", target: "advertise" },
+    { label: "Advertise with us", target: "campaigns" },
     { label: "Sustainability", target: "grow" },
     { label: "About us", target: "about" },
     {
@@ -73,7 +73,7 @@ export const faq = [
   ],
   [
     "Can I customise the carton?",
-    "Yes. Try a local panel preview below the prototype gallery, then discuss print requirements with us.",
+    "Yes. Preview your artwork in the carton designer, then discuss print requirements with us.",
   ],
   [
     "Where is SipNShow available?",
@@ -88,46 +88,14 @@ export const faq = [
     "We make no such claim. Only the seed component is meant for planting. Follow local disposal guidance for the carton and cap.",
   ],
 ];
-export const photos = [
-  "Carton lineup",
-  "Advertising panel",
-  "QR panel",
-  "Prototype family",
-  "Folded ridge",
-  "Front panels",
-  "500 ml front",
-  "Three panel views",
-  "Resealable cap",
-];
-
-export const tour = [
-  { name: "Lineup", at: 0, text: "" },
-  {
-    name: "Cap",
-    at: 0.38,
-    text: "Twist the cap to open the carton. Screw it back on between sips.",
-  },
-  {
-    name: "Roof",
-    at: 0.53,
-    text: "Two sloping folds meet at the sealed ridge that gives a gable-top carton its name.",
-  },
-  {
-    name: "Panel",
-    at: 0.69,
-    text: "Each flat face gives a brand room for artwork. The panel lifts away here to show the print area.",
-  },
-  {
-    name: "QR",
-    at: 0.84,
-    text: "A printed code can link to an offer or campaign. This illustration isn’t a live code.",
-  },
-  {
-    name: "Seeds",
-    at: 1,
-    text: "The proposed seed packet comes off separately. Plant the seeds, not the carton.",
-  },
-] as const;
+export const designer = {
+  intro: "Choose a panel and add your message or logo. Your artwork stays on this device.",
+  hint: "Move to tilt. Drag to rotate.",
+  touchHint: "Swipe to rotate",
+  manualHint: "Drag or use the slider",
+  preview: "Interactive 500 ml carton preview",
+  quote: "Get a quote",
+};
 
 export const layers = [
   ["Outer finish", "Helps protect the artwork"],

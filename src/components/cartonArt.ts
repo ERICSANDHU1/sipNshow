@@ -78,13 +78,25 @@ export function printPanel(index: number, side: boolean, artwork?: Artwork) {
     rows.forEach((row, i) =>
       label(
         row,
-        850 + (i - (rows.length - 1) / 2) * pitch,
+        805 + (i - (rows.length - 1) / 2) * pitch,
         pitch * 0.95,
         colour,
       ),
     );
     c.fillStyle = colour;
-    c.fillRect(42, 1100, 428, 4);
+    // Keep the wave print below the campaign copy and above the volume mark.
+    c.save();
+    for (let i = 0; i < 3; i++) {
+      c.globalAlpha = 0.14 + i * 0.15;
+      const y = 1050 + i * 24;
+      c.beginPath();
+      c.moveTo(0, y);
+      c.bezierCurveTo(180, y + 104, 330, y - 104, 512, y);
+      c.lineTo(512, 1140);
+      c.lineTo(0, 1140);
+      c.fill();
+    }
+    c.restore();
   } else if (side) {
     label("sipnshow", 110, 72);
     c.fillStyle = ink;

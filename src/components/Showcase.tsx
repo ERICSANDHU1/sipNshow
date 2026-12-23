@@ -1,5 +1,5 @@
 ﻿"use client";
-import { sceneLoading, tour } from "@/data/site";
+import { sceneLoading } from "@/data/site";
 import dynamic from "next/dynamic";
 
 import {
@@ -10,7 +10,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArrowLeft, ArrowRight, Rotate3D } from "lucide-react";
 import { Layers } from "./Story";
 const Scene = dynamic(() => import("./CartonScene"), { ssr: false });
 export class SceneBoundary extends Component<{
@@ -31,13 +30,12 @@ export class SceneBoundary extends Component<{
 
 export default function Showcase({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
-  const motion = useRef({ turn: 0, progress: 0, recede: 0, reduced: false });
+  const motion = useRef({ turn: 0, recede: 0, reduced: false });
   const drag = useRef<number | null>(null);
   const [mode, setMode] = useState<"loading" | "scene" | "fallback">(
     "loading",
   );
   const [story, setStory] = useState(0);
-  const [part, setPart] = useState(0);
 
   const ready = useCallback(() => setMode("scene"), []);
   const failed = useCallback(() => setMode("fallback"), []);
@@ -75,14 +73,6 @@ export default function Showcase({ children }: { children: ReactNode }) {
       window.removeEventListener("scroll", update);
     };
   }, [active]);
-  function inspect(index: number) {
-    const el = stage.current!;
-    const progress = tour[index].at;
-    motion.current.turn = 0;
-    motion.current.progress = progress;
-    setPart(index);
-    el.dispatchEvent(new Event("pose"));
-  }
   function rotate(amount: number) {
     motion.current.turn += amount;
     stage.current?.dispatchEvent(new Event("pose"));
@@ -138,50 +128,7 @@ export default function Showcase({ children }: { children: ReactNode }) {
               </div>
             )}
           </div>
-          <div className="scene-tools">
-            {active && (
-              <>
-                <button
-                  aria-label="Rotate left"
-                  onClick={() => rotate(-Math.PI / 2)}
-                >
-                  <ArrowLeft size={18} />
-                </button>
-                <span>
-                  <Rotate3D size={18} /> 3D concepts · Drag
-                </span>
-                <button
-                  aria-label="Rotate right"
-                  onClick={() => rotate(Math.PI / 2)}
-                >
-                  <ArrowRight size={18} />
-                </button>
-              </>
-            )}
-          </div>
-          {active && (
-            <div className="tour" role="group" aria-label="Explore the carton">
-              {tour.map(({ name }, i) => (
-                <button
-                  key={name}
-                  aria-pressed={part === i}
-                  onClick={() => inspect(i)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          )}
-          {active && part > 0 ? (
-            <div className="detail-copy" aria-live="polite">
-              <small>0{part} / 05 · Concept breakdown</small>
-              <p>{tour[part].text}</p>
-              <a href="#prototype">View prototype ↓</a>
-              <a href="#quote">Get a quote ↗</a>
-            </div>
-          ) : (
-            <div className="intro-copy">{children}</div>
-          )}
+          <div className="intro-copy">{children}</div>
         </div>
         <Layers progress={story} active={active} />
       </div>

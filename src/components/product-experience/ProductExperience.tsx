@@ -8,10 +8,11 @@ import styles from "./experience.module.css";
 type Studio = ReturnType<typeof import("./studio").createStudio>;
 const number = (n: number) => String(n + 1).padStart(2, "0");
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const mobileOrder = [1, 0, 2, 3, 4];
+const mobileOrder = [1, 2, 0, 3, 4, 5];
 const positions = [
-  [0.255, 0.33],
+  [0.255, 0.52],
   [0.745, 0.21],
+  [0.255, 0.24],
   [0.745, 0.49],
   [0.745, 0.73],
   [0.255, 0.75],
@@ -20,7 +21,7 @@ const positions = [
 function Actions({ final = false }) {
   return (
     <div className={styles.actions}>
-      <a href="#advertise">
+      <a href="#quote">
         {ui.advertise} <ArrowUpRight size={16} />
       </a>
       {final && (
@@ -108,7 +109,7 @@ function Reading() {
                 {ui.sample}: {ui.offer}
               </p>
             )}
-            {i === 8 && <p>{ui.seed}</p>}
+            {i === 7 && <p>{ui.seed}</p>}
             {i === 9 && <Actions final />}
           </div>
         </div>
@@ -231,7 +232,9 @@ export default function ProductExperience() {
         paths[i].setAttribute(
           "d",
           small.matches
-            ? `M${a} ${b} L${a} ${y - 16} L${x} ${y}`
+            ? i === 2 && p >= 38 && p < 48
+            ? `M${a} ${b} H12 V${y - 16} L${x} ${y}`
+            : `M${a} ${b} L${a} ${y - 16} L${x} ${y}`
             : `M${a} ${b} L${x + (a > x ? 26 : -26)} ${y} H${x}`,
         );
         paths[i].style.strokeDashoffset = String(1 - alpha);
@@ -242,8 +245,9 @@ export default function ProductExperience() {
       notes.forEach((note, i) => {
         const [x, y] = positions[i];
         const order = mobileOrder.indexOf(i);
-        const start = small.matches ? 38 + order * 2 : 37.9 + order * 0.82;
-        const end = small.matches ? start + 2 : 48.65;
+        const duration = 10 / anatomy.length;
+        const start = small.matches ? 38 + order * duration : 37.9 + order * 0.82;
+        const end = small.matches ? start + duration : 48.65;
         const alpha = clamp((p - start) / 0.48) * clamp((end - p) / 0.43);
         note.style.opacity = String(alpha);
         note.setAttribute("aria-hidden", String(!alpha));
@@ -259,7 +263,7 @@ export default function ProductExperience() {
       const showFace = clamp((p - 10) / 0.8) * clamp((22 - p) / 0.8);
       face.style.opacity = String(showFace);
       line(
-        5,
+        anatomy.length,
         focus,
         small.matches ? width / 2 : width * 0.76,
         small.matches ? height - 22 : height * 0.48,
@@ -387,6 +391,7 @@ export default function ProductExperience() {
             <div
               className={styles.note}
               data-note=""
+              data-side={positions[i][0] < 0.5 ? "left" : "right"}
               key={label}
               style={
                 {
@@ -442,7 +447,7 @@ export default function ProductExperience() {
               <Actions />
             </>
           )}
-          {chapter === 8 && <strong>{ui.seed}</strong>}
+          {chapter === 7 && <strong>{ui.seed}</strong>}
           {chapter === 9 && <Actions final />}
         </div>
       </div>

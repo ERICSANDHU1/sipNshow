@@ -9,7 +9,7 @@ import { navigation } from "@/data/site";
 import styles from "./Header.module.css";
 
 const linkIcons = {
-  product: Droplet, prototype: Box, journey: Sprout, design: Palette,
+  product: Droplet, experience: Box, journey: Sprout, design: Palette,
   distribution: Users, notes: BookOpen, faq: CircleHelp, contact: Mail,
 };
 

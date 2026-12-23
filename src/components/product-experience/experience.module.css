@@ -152,8 +152,7 @@
   width: 21%;
   translate: 0 -12px;
 }
-.note:nth-of-type(2),
-.note:nth-of-type(6) {
+.note[data-side="left"] {
   left: auto;
   right: calc(100% - var(--x) + 14px);
   text-align: right;
@@ -369,8 +368,7 @@
   }
   .note,
   .face,
-  .note:nth-of-type(2),
-  .note:nth-of-type(6) {
+  .note[data-side="left"] {
     top: 100%;
     left: 6%;
     width: 88%;

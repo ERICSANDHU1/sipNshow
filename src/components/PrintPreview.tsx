@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type Group } from "three";
 import { Carton } from "./CartonScene";
-import { StudioLights } from "./Studio";
 import { printPanel } from "./cartonArt";
 
 type Props = {
@@ -16,6 +15,7 @@ type Props = {
 };
 function Proof({ line, colour, logo, face, angle, failed }: Props) {
   const ref = useRef<Group>(null);
+  const tilt = useRef({ x: 0, y: 0 });
   const { viewport, invalidate, gl } = useThree();
   const [loaded, setLoaded] = useState<HTMLImageElement | null>(null);
   useEffect(() => {
@@ -40,21 +40,50 @@ function Proof({ line, colour, logo, face, angle, failed }: Props) {
     [line, colour, image],
   );
   useEffect(() => () => map.dispose(), [map]);
-  const scale = Math.min(viewport.width / 2.1, viewport.height / 3.82);
-  const target = ((angle - face * 90 - 19) * Math.PI) / 180;
+  const scale = Math.min(viewport.width / 2.25, viewport.height / 3.86);
+  const target = ((angle - face * 90 - 21) * Math.PI) / 180;
   const reduced = useMemo(
     () => window.matchMedia("(prefers-reduced-motion: reduce)"),
     [],
   );
+  useEffect(() => {
+    const el = gl.domElement;
+    function settle() {
+      tilt.current.x = tilt.current.y = 0;
+      invalidate();
+    }
+    function move(event: PointerEvent) {
+      if (event.buttons || event.pointerType === "touch" || reduced.matches) return;
+      const rect = el.getBoundingClientRect();
+      tilt.current.x = ((event.clientX - rect.left) / rect.width - 0.5) * 1.15;
+      tilt.current.y = ((event.clientY - rect.top) / rect.height - 0.5) * 0.24;
+      invalidate();
+    }
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", settle);
+    el.addEventListener("pointerdown", settle);
+    reduced.addEventListener("change", settle);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", settle);
+      el.removeEventListener("pointerdown", settle);
+      reduced.removeEventListener("change", settle);
+    };
+  }, [gl, invalidate, reduced]);
+  // A slider change only updates the rotation target, not a Three.js prop.
+  useEffect(() => invalidate(), [target, invalidate]);
   useFrame((_, delta) => {
     const rotation = ref.current!.rotation;
-    const diff = target - rotation.y;
-    rotation.y +=
-      diff * (reduced.matches ? 1 : 1 - Math.exp(-16 * Math.min(delta, 0.08)));
-    if (Math.abs(diff) > 0.001) invalidate();
+    const yaw = target + tilt.current.x - rotation.y;
+    const diff = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const pitch = 0.17 + tilt.current.y - rotation.x;
+    const blend = reduced.matches ? 1 : 1 - Math.exp(-13 * Math.min(delta, 0.05));
+    rotation.y += diff * blend;
+    rotation.x += pitch * blend;
+    if (!reduced.matches && Math.max(Math.abs(diff), Math.abs(pitch)) > 0.0005) invalidate();
   });
   return (
-    <group rotation-x={0.16} position-y={-0.27 * scale}>
+    <group position-y={-0.27 * scale}>
       <group scale={scale} ref={ref}>
         <Carton index={3} face={face} print={map} />
       </group>
@@ -64,14 +93,16 @@ function Proof({ line, colour, logo, face, angle, failed }: Props) {
 export default function PrintPreview(props: Props) {
   return (
     <Canvas
-      orthographic
       flat
       dpr={[1, 2]}
-      camera={{ position: [0, 0, 20], zoom: 90 }}
+      camera={{ position: [0, 0, 12], fov: 21 }}
       frameloop="demand"
       gl={{ alpha: true, antialias: true }}
     >
-      <StudioLights />
+      <hemisphereLight intensity={1.48} color="#f6fbff" groundColor="#d8d2cb" />
+      <directionalLight position={[-4, 6, 5]} intensity={2.05} color="#fff9ee" />
+      <directionalLight position={[3, 3, -4]} intensity={1.7} color="#d5ecff" />
+      <directionalLight position={[2, 0, 5]} intensity={0.62} />
       <Proof {...props} />
     </Canvas>
   );
