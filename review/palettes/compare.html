@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SipNShow — 15 colour studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f3;color:#15233a;font:15px/1.45 system-ui}main{max-width:1640px;margin:auto;padding:2.4vw}
+h1{font-size:clamp(24px,3vw,46px);letter-spacing:-.05em;margin:0 0 .6em}h1 span{font-weight:400;color:#626872}
+article{display:grid;grid-template-columns:minmax(210px,22%) 1fr;gap:2vw;align-items:start}
+button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 6px;text-align:left;background:none;border:0;border-top:1px solid #c9ccce;font:inherit;cursor:pointer;color:inherit}button[aria-pressed=true]{font-weight:700;background:white;box-shadow:inset 3px 0 #172332}button:hover{background:#e9ebef}
+i{display:flex;flex:none;width:46px;height:25px;border:1px solid #0001;border-radius:4px;overflow:hidden}i b{flex:1}img{display:block;width:100%;box-shadow:0 4px 22px #1111}p{margin:12px 0}code{font-size:14px;display:block;margin:8px 0}small{color:#535a61}a{color:#005dcc}
+section{position:sticky;top:10px}nav{max-height:85vh;overflow:auto}h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#626872}
+@media(max-width:740px){article{display:flex;flex-direction:column-reverse}nav{width:100%;max-height:42vh}section{position:static}button{padding:7px}main{padding:16px}}
+</style>
+<main><h1>SipNShow <span>/ Colour studies</span></h1><article><nav aria-label="Choose a palette"></nav>
+<section><a id="full"><img alt="Homepage preview"></a><div aria-live="polite"><p></p><code></code></div><small>Use ← → to change palettes. Click the preview for full size. · <a href="light-dark.jpg">Compare all five pairs</a></small></section></article></main>
+<script>
+const data=[["Glacier Blue","#E5F4FF","#082D55","#005DCC",null,"#F7FBFF","Recommended. Ice blue brings out the water identity while keeping the colourful cartons in focus.","glacier-desktop.jpg"],["Midnight Tide","#071D3A","#F2F9FF","#52E2DA",null,"#071D3A","Deep navy and aqua for a cinematic presentation. Best for the campaign and footer sections.","2-midnight-tide.jpg"],["Apricot Ink","#FFF0DE","#392039","#AF3427",null,"#FFF0DE","Plum and terracotta feel warm and editorial, with less emphasis on water.","3-apricot-ink.jpg"],["Electric Iris","#352776","#FBF8FF","#FFBD73",null,"#352776","Violet and apricot lean towards music, events and campus campaigns.","4-electric-iris.jpg"],["Porcelain Teal","#FCFAF5","#064B51","#007379",null,"#FCFAF5","Warm white and teal keep the focus on the packaging and paper texture.","5-porcelain-teal.jpg"],["Lagoon Mist","#D6F6F1","#003E46","#005F6B","#FFFFFF","#004F5C","A cool mint hero with a deep marine header. The teal picks up the logo without competing with the carton graphics.","6-lagoon-mist.jpg"],["Deep Lagoon","#003B43","#EEFFFB","#81F1DC","#003B43","#062E37","Petrol blue with seafoam controls. My dark pick for a water-led identity that still feels cinematic.","7-deep-lagoon.jpg"],["Orchid Air","#F0E9FF","#392561","#5730B9","#FFFFFF","#392561","Soft lilac and a plum header give the colourful cartons a fashion-editorial setting.","8-orchid-air.jpg"],["Blackberry","#28152F","#FFF2FC","#F5A3DF","#28152F","#1C0D24","Aubergine and vivid pink bring more energy to music and campus campaigns.","9-blackberry.jpg"],["Solar Cream","#FFF4C8","#302606","#824100","#FFFFFF","#352A0F","Butter yellow and espresso create a sunny, approachable daytime look.","10-solar-cream.jpg"],["Cacao Gold","#301E19","#FFF4DC","#FFCE57","#342006","#211411","A dark cocoa studio with honey-gold buttons. A warm alternative to navy.","11-cacao-gold.jpg"],["Coral Paper","#FFE5E4","#50192C","#B31443","#FFFFFF","#691B35","A rose-tinted background and berry red buttons make this the most playful light option.","12-coral-paper.jpg"],["Garnet Night","#52142C","#FFF2EC","#FFB496","#441326","#370D21","Wine and peach create a bold evening palette for events and hospitality.","13-garnet-night.jpg"],["Silver Current","#F1F4F8","#162740","#1649C8","#FFFFFF","#15253D","A neutral silver canvas, navy header and cobalt buttons keep attention on the actual packaging.","14-silver-current.jpg"],["Graphite Signal","#1B2029","#F4F7FC","#FF9966","#251E19","#10141D","Graphite and orange separate the interface from the multicolour packaging and put emphasis on enquiries.","15-graphite-signal.jpg"]],nav=document.querySelector('nav'),buttons=[];
+let active=5;
+for(const i of [5,6,7,8,9,10,11,12,13,14,0,1,2,3,4]){
+ const [name,bg,ink,cta]=data[i];
+ if(i===5||i===0)nav.insertAdjacentHTML('beforeend','<h2>'+(i?'New · Light + dark':'Original five')+'</h2>');
+ const b=document.createElement('button');
+ b.innerHTML='<i>'+[bg,ink,cta].map(c=>'<b style="background:'+c+'"></b>').join('')+'</i>'+String(i+1).padStart(2,'0')+' '+name;
+ b.onclick=()=>show(i);buttons[i]=b;nav.append(b);
+}
+function show(i){
+ active=i;const [name,bg,ink,cta,,head,note,file]=data[i];
+ document.querySelector('img').src=document.querySelector('#full').href=file;
+ document.querySelector('img').alt=name+' homepage preview';
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ document.querySelector('p').textContent=name+' — '+note;
+ document.querySelector('code').textContent='Header '+head+' · Base '+bg+' · Text '+ink+' · CTA '+cta;
+}
+onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(/^[1-9]$/.test(e.key))show(Number(e.key)-1);else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show((active+(e.key==='ArrowRight'?1:14))%15);buttons[active].focus()}};
+show(0);
+</script></html>
