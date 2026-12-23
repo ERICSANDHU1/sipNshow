@@ -1,0 +1,7 @@
+# SipNShow
+Indian B2B2C startup preparing its first commercial pilot in Delhi NCR. Brands pay for printed panels, helping keep paper-based gable-top drinking water affordable. Consumers buy water, scan campaign codes for offers and remove a seed component to plant. The team reports a bootstrapped prototype and seed testing. No confirmed distribution network. Target campuses, workplaces, gyms, events, hospitality and travel. Advertisers include agencies, startups, consumer brands and local businesses.
+
+Treat all visuals as concepts until production artwork arrives. No invented partners, impact, endorsements, certifications, first-in-India or biodegradability claims. Rice straw, agricultural waste, sugarcane caps and plastic-free construction are research only. Campaign analytics are planned. Never publish internal economics. Public estimates are configurable and require confirmation.
+
+Phase 1: homepage and enquiry paths. Phase 2: detail routes and production 3D/customisation. Phase 3: solution pages, campaigns and Supabase/Postgres/Resend integration. Phase 4: audit, optimise and prepare Vercel deployment. Keep artwork local and open honest email drafts until a disclosed backend exists.
+The supplied 500 ml prototypes use a blue and teal geometric mark. Preserve original photos. Treat statements printed on mock-ups as unverified. The brief specifies sipnshow7@gmail.com for enquiries rather than the prototype label.

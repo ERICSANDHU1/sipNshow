@@ -1,0 +1,442 @@
+.story {
+  --bar: 82px;
+  --sage: 0;
+  position: relative;
+  padding: 0;
+  height: calc(840svh - var(--bar));
+  background: #f8f7f1;
+  color: var(--ink);
+}
+.stage {
+  height: calc(100svh - var(--bar));
+  position: sticky;
+  top: var(--bar);
+  overflow: clip;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 53% 43%, #fffef9, transparent 67%), #efeee6;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--sage);
+  background: linear-gradient(#deefff, #edf8ff 70%, #c3dff8);
+}
+.rail {
+  position: absolute;
+  z-index: 2;
+  inset: 0 var(--edge) auto;
+  height: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #082d5530;
+  font-size: 13px;
+}
+.rail::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+.rail span,
+.kicker,
+.rail b {
+  font:
+    600 13px/1.2 "Courier New",
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.rail b {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.rail a,
+.actions a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}
+.view {
+  position: absolute;
+  inset: 64px 0 0;
+  pointer-events: none;
+}
+.view canvas,
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.still {
+  display: block;
+  height: clamp(185px, 35svh, 380px);
+  margin: 24px auto;
+}
+.view .still {
+  position: absolute;
+  top: 50%;
+  left: 56%;
+  translate: -50% -50%;
+  height: 70%;
+  margin: 0;
+}
+.stage[data-ready] .still {
+  display: none;
+}
+.lines {
+  stroke: #1c5184;
+  stroke-width: 1.15;
+  fill: none;
+  filter: drop-shadow(0 0 1px white);
+}
+.lines circle {
+  fill: var(--ink);
+  stroke: white;
+  stroke-width: 1.5;
+}
+.copy {
+  position: absolute;
+  left: 5%;
+  top: calc(50% + 32px);
+  translate: 0 -50%;
+  width: 30%;
+  max-width: 570px;
+}
+.copy h2,
+.reading h3 {
+  font:
+    400 clamp(42px, min(5vw, 9svh), 106px) / 1.04 var(--display),
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.022em;
+}
+.copy p,
+.reading p {
+  font-size: clamp(16px, 1.32vw, 23px);
+  line-height: 1.42;
+  letter-spacing: -0.022em;
+  margin: 20px 0;
+}
+.stage:is([data-chapter="5"], [data-chapter="6"]) .copy {
+  left: 59%;
+  width: 36%;
+}
+.stage:is([data-chapter="2"], [data-chapter="3"], [data-chapter="4"]) .copy {
+  top: 84px;
+  translate: none;
+  left: var(--edge);
+  width: 26%;
+}
+.stage:is([data-chapter="2"], [data-chapter="3"], [data-chapter="4"]) h2 {
+  font-size: clamp(25px, 2.6vw, 56px);
+}
+.stage[data-chapter="3"] .copy p {
+  display: none;
+}
+.note,
+.face {
+  position: absolute;
+  opacity: 0;
+  top: var(--y);
+  left: calc(var(--x) + 14px);
+  width: 21%;
+  translate: 0 -12px;
+}
+.note:nth-of-type(2),
+.note:nth-of-type(6) {
+  left: auto;
+  right: calc(100% - var(--x) + 14px);
+  text-align: right;
+}
+.note b,
+.face {
+  font-size: clamp(16px, 1.36vw, 28px);
+  letter-spacing: -0.035em;
+}
+.note span {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(14px, 1.04vw, 20px);
+  line-height: 1.4;
+}
+.face {
+  --x: 76%;
+  --y: 48%;
+  font-weight: 600;
+}
+.options,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.options {
+  margin-bottom: 16px;
+  gap: 12px;
+}
+.options button {
+  min-height: 40px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+}
+.options button[aria-pressed="true"] {
+  border-color: currentColor;
+  font-weight: 700;
+}
+.actions a,
+.phone button {
+  background: var(--ink);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.actions a + a {
+  background: transparent;
+  color: inherit;
+  border: 1px solid;
+}
+.actions a:hover,
+.phone button:hover {
+  background: var(--highlight);
+  color: var(--ink);
+}
+.phone {
+  position: absolute;
+  left: 40%;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  width: clamp(140px, 14vw, 258px);
+  aspect-ratio: 0.53;
+  pointer-events: none;
+  color: var(--ink);
+  background: #f9fcff;
+  box-shadow:
+    0 16px 35px #132b4424,
+    0 0 0 2px #788698;
+  border: 6px solid #102335;
+  border-radius: 14% / 7%;
+  text-align: center;
+  font-size: clamp(12px, 1vw, 19px);
+  padding: 0;
+}
+.phone::before {
+  content: "";
+  position: absolute;
+  top: 3%;
+  left: 36%;
+  width: 28%;
+  height: 3.2%;
+  border-radius: 30px;
+  background: #102335;
+}
+.phone strong {
+  display: block;
+  margin-top: 19%;
+  font-size: 1.25em;
+  letter-spacing: -0.06em;
+}
+.phone div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  position: absolute;
+  inset: 21% 6% 6%;
+  line-height: 1.2;
+}
+.phone div:first-of-type svg {
+  width: 65%;
+  height: auto;
+  stroke-width: 1;
+}
+.phone div:first-of-type::after {
+  content: "";
+  position: absolute;
+  width: 80%;
+  height: 2px;
+  background: #096bdd;
+  top: calc(16% + 48% * var(--scan));
+}
+.phone div:last-child,
+.phone[data-recognised="true"] div:first-of-type {
+  display: none;
+}
+.phone[data-recognised="true"] div:last-child {
+  display: flex;
+}
+.phone b {
+  font: 2.2em var(--display);
+}
+.phone button {
+  font-size: 0.88em;
+  padding: 10px;
+  pointer-events: auto;
+}
+.reading {
+  display: none;
+  padding: 6vw var(--edge);
+}
+.reading > div:not(.kicker) {
+  display: grid;
+  grid-template-columns: 10% 1fr;
+  padding-block: 32px;
+  border-bottom: 1px solid #082d5530;
+}
+.reading h3 {
+  font-size: clamp(28px, 4vw, 68px);
+}
+.story[data-static="true"] {
+  height: auto;
+}
+.story[data-static="true"] .stage {
+  display: none;
+}
+.story[data-static="true"] .reading {
+  display: block;
+}
+@media (max-width: 1080px) {
+  .copy h2 {
+    font-size: clamp(36px, 4.6vw, 56px);
+  }
+  .options {
+    gap: 8px;
+  }
+  .actions a {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 820px) {
+  .story {
+    --bar: 68px;
+  }
+}
+@media (max-width: 800px) {
+  .story {
+    height: calc(650svh - var(--bar));
+  }
+  .rail {
+    height: 46px;
+    font-size: 12px;
+  }
+  .rail b {
+    display: none;
+  }
+  .view {
+    inset: 46px 0 37%;
+  }
+  .view .still {
+    left: 50%;
+  }
+  .stage .copy,
+  .stage[data-chapter] .copy {
+    top: 64%;
+    left: 5%;
+    width: 90%;
+    text-align: center;
+    max-width: none;
+    translate: none;
+  }
+  .stage[data-chapter] h2 {
+    font-size: clamp(28px, min(7.6vw, 4.5svh), 52px);
+    text-wrap: balance;
+  }
+  .copy p {
+    font-size: clamp(14px, 1.9svh, 18px);
+    max-width: 42ch;
+    margin: 10px auto;
+  }
+  .copy strong {
+    font-size: 14px;
+  }
+  .stage[data-chapter="3"] .copy {
+    display: none;
+  }
+  .note,
+  .face,
+  .note:nth-of-type(2),
+  .note:nth-of-type(6) {
+    top: 100%;
+    left: 6%;
+    width: 88%;
+    right: auto;
+    text-align: center;
+    translate: 0 8px;
+  }
+  .note b {
+    font-size: 21px;
+  }
+  .note span {
+    font-size: 16px;
+    max-width: 36ch;
+    margin: 8px auto;
+  }
+  .stage[data-chapter="1"] .copy {
+    margin-top: 36px;
+  }
+  .phone {
+    width: clamp(102px, 30vw, 155px);
+    left: 76%;
+    font-size: 11px;
+    border-width: 4px;
+  }
+  .phone div {
+    gap: 6px;
+  }
+  .options,
+  .actions {
+    justify-content: center;
+  }
+  .options {
+    margin-bottom: 6px;
+    gap: 15px;
+  }
+  .options button {
+    font-size: 13px;
+    min-height: 34px;
+  }
+}
+@media (max-width: 800px) and (max-height: 720px) {
+  .stage[data-chapter="5"] .view {
+    bottom: 46%;
+  }
+  .stage[data-chapter="5"] .copy {
+    top: 54%;
+  }
+  .copy p {
+    margin: 6px auto;
+  }
+  .stage[data-chapter] h2 {
+    font-size: 25px;
+  }
+  .actions a {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 490px) {
+  .story {
+    height: auto;
+  }
+  .stage {
+    display: none;
+  }
+  .reading {
+    display: block;
+  }
+}
