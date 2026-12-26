@@ -14,6 +14,7 @@ import { type Texture } from "three";
 import { detailArt, editions, printPanel } from "./cartonArt";
 
 export type Motion = {
+  view: number;
   turn: number;
   recede: number;
   reduced: boolean;
@@ -200,6 +201,7 @@ export function Carton({
 
 function Lineup({ motion, ready, failed }: Props) {
   const root = useRef<Group>(null);
+  const seeds = useRef<Group>(null);
   const { invalidate, gl } = useThree();
   const pose = useRef({ turn: 0, start: -1 });
   useEffect(() => {
@@ -232,6 +234,13 @@ function Lineup({ motion, ready, failed }: Props) {
       viewport.width / (compact ? 5.7 : 8.1),
       viewport.height / 3.64,
     );
+    const focus = target.view;
+    const packet = seeds.current!;
+    packet.visible = focus === 5;
+    if (packet.visible) {
+      packet.rotation.y = current.turn;
+      packet.scale.setScalar(Math.min(viewport.height / 1.5, viewport.width / 1.3) * (1 - target.recede));
+    }
     root.current!.children.forEach((item, i) => {
       const j = i - 3,
         d = Math.abs(j);
@@ -249,6 +258,16 @@ function Lineup({ motion, ready, failed }: Props) {
         -0.24 + j * 0.165 + intro * 0.95 + current.turn,
         -j * 0.018,
       );
+      if (focus) {
+        item.visible = i === 3 && focus !== 5;
+        if (!item.visible) return;
+        // Centre the selected feature in the orthographic camera.
+        const top = focus === 1 || focus === 2;
+        const zoom = Math.min(viewport.width / 1.65, viewport.height / (top ? 1.32 : focus === 4 ? 1.6 : 3.65));
+        item.scale.setScalar(zoom);
+        item.rotation.set(top ? 0.42 : 0, current.turn + [0, 0, -0.85, 0, -Math.PI / 2][focus], 0);
+        item.position.set(0, zoom * (top ? -1.27 : focus === 4 ? 0.69 : -0.285), 0);
+      }
       const exit = target.recede;
       if (exit > 0) {
         const drift = ease(exit);
@@ -266,6 +285,8 @@ function Lineup({ motion, ready, failed }: Props) {
     if (t < 1 || Math.abs(target.turn - current.turn) > 0.0001) invalidate();
   });
   return (
+    <>
+    <group ref={seeds} visible={false}><Detail kind="seed" /></group>
     <group ref={root}>
       {editions.map((e, i) => (
         <group key={e[3]}>
@@ -273,6 +294,7 @@ function Lineup({ motion, ready, failed }: Props) {
         </group>
       ))}
     </group>
+    </>
   );
 }
 

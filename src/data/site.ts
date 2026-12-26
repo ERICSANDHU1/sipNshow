@@ -1,15 +1,15 @@
 ﻿export const email = "sipnshow7@gmail.com";
-export const rate = 9;
-export const venues = [
-  "Colleges & universities",
-  "Corporate offices",
-  "Events & festivals",
-  "Gyms",
-  "Hotels & restaurants",
-  "Marathons",
-  "Conferences",
-  "Travel",
+export const industries = [
+  { slug: "campuses", name: "Colleges & universities", point: "Pair a college fest schedule with a QR link to the next performance.", plan: "Count expected visitors by day and agree on pickup points with the student team." },
+  { slug: "offices", name: "Corporate offices", point: "Use the lunch counter to introduce an employee benefit or a new café menu.", plan: "Estimate attendance by shift and check which floors have staffed counters." },
+  { slug: "events", name: "Events & festivals", point: "Give visitors a site map or a sponsor offer on the carton they buy at a stall.", plan: "Map peak entry times, stall locations and stock for each session." },
+  { slug: "gyms", name: "Gyms", point: "Invite members to book a trial class with a code on a post-workout carton.", plan: "Choose a reception counter and estimate footfall around the busiest classes." },
+  { slug: "hospitality", name: "Hotels & restaurants", point: "Link guests to a seasonal menu or local guide from a branded table setting.", plan: "Specify covers per service, languages and the dates the menu will be available." },
+  { slug: "marathons", name: "Marathons", point: "Give finishers a link to race photos or recovery information at the finish village.", plan: "Coordinate pickup with the race organiser and keep it separate from on-course hydration." },
+  { slug: "conferences", name: "Conferences", point: "Put the agenda and speaker updates within reach during breaks.", plan: "Share registration counts, session timings and the sponsor approval deadline." },
+  { slug: "travel", name: "Travel", point: "Let travellers scan for a destination guide at a departure lounge.", plan: "Confirm operator permissions, daily passenger counts and space at the counter." },
 ];
+export const venues = industries.map(item => item.name);
 export const navigation = {
   brand: "sipnshow",
   home: "SipNShow home",
@@ -18,36 +18,24 @@ export const navigation = {
   close: "Close menu",
   quote: "Get a quote",
   items: [
-    {
-      label: "Product",
-      id: "product",
-      links: [
-        ["Water cartons", "product"],
-        ["Explore in 3D", "experience"],
-        ["Sip. Scan. Grow.", "journey"],
-        ["Custom branding", "design"],
-      ],
-    },
-    {
-      label: "Solutions",
-      id: "solutions",
-      links: [
-        ["Distribution partners", "distribution"],
-        ...venues.map((venue, index) => [venue, "venue" + index] as const),
-      ],
-    },
-    { label: "Advertise with us", target: "campaigns" },
-    { label: "Sustainability", target: "grow" },
-    { label: "About us", target: "about" },
-    {
-      label: "Resources",
-      id: "resources",
-      links: [
-        ["Field notes", "notes"],
-        ["FAQs", "faq"],
-        ["Contact us", "contact"],
-      ],
-    },
+    { label: "Product", href: "/product", links: [
+      ["Water cartons", "/product"],
+      ["See the prototype", "/prototype"],
+      ["Sip. Scan. Grow.", "/product/how-it-works"],
+      ["Design your carton", "/design-your-carton"],
+    ] },
+    { label: "Solutions", href: "/solutions", links: [
+      ["Distribution partners", "/solutions/distribution-partners"],
+      ...industries.map(item => [item.name, "/solutions/" + item.slug] as const),
+    ] },
+    { label: "Advertise with us", href: "/advertise-with-us" },
+    { label: "Sustainability", href: "/sustainability" },
+    { label: "About us", href: "/about-us" },
+    { label: "Resources", href: "/resources", links: [
+      ["Field notes", "/resources/field-notes"],
+      ["FAQs", "/resources/faqs"],
+      ["Contact us", "/contact"],
+    ] },
   ],
 } as const;
 export const faq = [
@@ -65,7 +53,7 @@ export const faq = [
   ],
   [
     "How can I advertise?",
-    "Choose a quantity and panel count in the calculator, then share your brief by email for a confirmed quote.",
+    "Share your audience, location and requirements by email for a confirmed quote.",
   ],
   [
     "How do I plant the seeds?",
@@ -157,9 +145,8 @@ export const services = [
     metric: "500 ml",
     detail: "prototype carton",
     tags: ["Hotels & cafés", "Weddings", "Brand launches"],
-    href: "#design",
+    href: "/design-your-carton",
     action: "Design your carton",
-    enquiry: undefined,
   },
   {
     title: ["Distribution", "partners"],
@@ -170,9 +157,8 @@ export const services = [
     metric: "Delhi NCR",
     detail: "planned pilot region",
     tags: ["Campuses", "Workplaces", "Events"],
-    href: "#contact",
+    href: "/contact",
     action: "Discuss a pilot",
-    enquiry: "Distribution partner",
   },
 ];
 export const sceneLoading = "Loading 3D preview…";

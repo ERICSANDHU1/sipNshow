@@ -1,6 +1,8 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight, BookOpen, Box, ChevronDown, CircleHelp, Droplet,
   Mail, MapPin, Menu, Palette, Sprout, Users, X,
@@ -8,30 +10,35 @@ import {
 import { navigation } from "@/data/site";
 import styles from "./Header.module.css";
 
-const linkIcons = {
-  product: Droplet, experience: Box, journey: Sprout, design: Palette,
-  distribution: Users, notes: BookOpen, faq: CircleHelp, contact: Mail,
+const linkIcons: Record<string, typeof MapPin> = {
+  "/product": Droplet, "/prototype": Box, "/product/how-it-works": Sprout,
+  "/design-your-carton": Palette, "/solutions/distribution-partners": Users,
+  "/resources/field-notes": BookOpen, "/resources/faqs": CircleHelp, "/contact": Mail,
 };
 
 export function Logo() {
   return (
-    <a href="#home" className="logo" aria-label={navigation.home}>
+    <Link href="/" aria-current={usePathname() === "/" ? "page" : undefined} className="logo" aria-label={navigation.home}>
       <span aria-hidden="true" />
       {navigation.brand}
-    </a>
+    </Link>
   );
 }
 
 function QuoteLink() {
   return (
-    <a className={`pill ${styles.quote}`} href="#quote">
+    <Link className={`pill ${styles.quote}`} href="/get-a-quote" aria-current={usePathname() === "/get-a-quote" ? "page" : undefined}>
       {navigation.quote}
       <ArrowUpRight aria-hidden="true" />
-    </a>
+    </Link>
   );
 }
 
 export default function Header() {
+  const path = usePathname();
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [path]);
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const header = useRef<HTMLElement>(null);
@@ -93,35 +100,38 @@ export default function Header() {
       </div>
       <nav id="primary-nav" aria-label={navigation.label} data-expanded={mobile}>
         {navigation.items.map((item) => {
-          if ("target" in item) {
-            return <a key={item.target} href={`#${item.target}`}>{item.label}</a>;
-          }
-          const expanded = open === item.id;
+          const current = path === item.href;
+          const label = <Link key={item.href} href={item.href} aria-current={current ? "page" : undefined}>{item.label}</Link>;
+          if (!("links" in item)) return label;
+          const id = item.href.slice(1);
+          const expanded = open === id;
           return (
             <div
               className={styles.group}
-              key={item.id}
+              data-active={item.links.some(([, href]) => href === path)}
+              key={id}
               onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) setOpen(null);
               }}
             >
+              {label}
               <button
-                id={`trigger-${item.id}`}
+                aria-label={item.label + " menu"}
+                id={`trigger-${id}`}
                 aria-expanded={expanded}
-                aria-controls={`links-${item.id}`}
-                onClick={() => setOpen(expanded ? null : item.id)}
+                aria-controls={`links-${id}`}
+                onClick={() => setOpen(expanded ? null : id)}
               >
-                {item.label}
                 <ChevronDown size={16} aria-hidden="true" />
               </button>
-              <div id={`links-${item.id}`} className={styles.links} hidden={!expanded}>
+              <div id={`links-${id}`} className={styles.links} hidden={!expanded}>
                 {item.links.map(([label, target]) => {
-                  const Icon = linkIcons[target as keyof typeof linkIcons] ?? MapPin;
+                  const Icon = linkIcons[target] ?? MapPin;
                   return (
-                    <a key={target} href={`#${target}`}>
+                    <Link key={target} href={target} aria-current={target === path ? "page" : undefined}>
                       <Icon size={18} strokeWidth={1.7} aria-hidden="true" />
                       {label}
-                    </a>
+                    </Link>
                   );
                 })}
               </div>

@@ -1,7 +1,8 @@
 "use client";
+import Link from "next/link";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUpRight, ScanLine } from "lucide-react";
+import { ArrowUpRight, ScanLine } from "lucide-react";
 import { anatomy, campaigns, chapters, storyUI as ui } from "@/data/experience";
 import styles from "./experience.module.css";
 
@@ -21,13 +22,13 @@ const positions = [
 function Actions({ final = false }) {
   return (
     <div className={styles.actions}>
-      <a href="#quote">
+      <Link href="/advertise-with-us">
         {ui.advertise} <ArrowUpRight size={16} />
-      </a>
+      </Link>
       {final && (
-        <a href="#distribution">
+        <Link href="/solutions/distribution-partners">
           {ui.partner} <ArrowUpRight size={16} />
-        </a>
+        </Link>
       )}
     </div>
   );
@@ -356,19 +357,9 @@ export default function ProductExperience() {
         <div className={styles.rail}>
           <span>{number(chapter)} / 10</span>
           <b>{ui.theme}</b>
-          <a
-            href="#product"
-            onClick={(event) => {
-              const next = document.getElementById("product");
-              if (next) {
-                event.preventDefault();
-                next.scrollIntoView({ behavior: "instant" });
-                next.focus({ preventScroll: true });
-              }
-            }}
-          >
-            {ui.skip} <ArrowDown size={15} />
-          </a>
+          <Link href="/product">
+            {ui.skip} <ArrowUpRight size={15} />
+          </Link>
         </div>
         <div className={styles.view}>
           <StillCarton />

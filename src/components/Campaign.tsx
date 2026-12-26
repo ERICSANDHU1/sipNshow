@@ -1,20 +1,13 @@
 "use client";
 import { useState, useRef, useCallback, useEffect } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { SceneBoundary } from "./Showcase";
 const Preview = dynamic(() => import("./PrintPreview"), { ssr: false });
 const faces = ["Front", "Right", "Back", "Left"];
-import { designer, email, rate, venues } from "@/data/site";
+import { designer, email, venues } from "@/data/site";
 import { ArrowUpRight, Rotate3D } from "lucide-react";
 
-const types = [
-  "Advertise with us",
-  "Distribution partner",
-  "Product samples",
-  "Custom branding",
-  "Event collaboration",
-  "General enquiry",
-];
 export function Designer() {
   const stage = useRef<HTMLDivElement>(null);
   const [visible, show] = useState(false);
@@ -115,9 +108,9 @@ export function Designer() {
           </select>
         </label>
         <button type="reset">Reset design</button>
-        <a className="pill" href="#quote">
-          {designer.quote} <ArrowUpRight size={18} />
-        </a>
+        <Link className="pill" href="/contact">
+          Contact us <ArrowUpRight size={18} />
+        </Link>
       </form>
       <div className="studio" ref={stage}>
         <div className="studio-meta">
@@ -186,251 +179,61 @@ export function Designer() {
   );
 }
 
-export function Campaign() {
-  const [quantity, setQuantity] = useState("1000");
-  const [panels, setPanels] = useState(1);
-  const [city, setCity] = useState("Noida");
-  const [audience, setAudience] = useState(venues[0]);
-  const [days, setDays] = useState("7");
-  const [partnerQty, setPartnerQty] = useState("");
-  const [type, setType] = useState(types[0]);
-  const [requested, setRequested] = useState(false);
-  useEffect(() => {
-    function selectEnquiry(e: MouseEvent) {
-      const link =
-        e.target instanceof Element
-          ? e.target.closest<HTMLAnchorElement>("a[data-enquiry]")
-          : null;
-      if (!link) return;
-      setType(link.dataset.enquiry!);
-      setRequested(false);
-
-      if (link.dataset.venue) setAudience(link.dataset.venue);
-      if (link.dataset.city) setCity(link.dataset.city);
-    }
-    document.addEventListener("click", selectEnquiry);
-    return () => document.removeEventListener("click", selectEnquiry);
-  }, []);
-  const valid = [days, quantity].every(
-    (v) => Number.isSafeInteger(+v) && +v > 0 && +v <= 10000000,
-  );
-  const price = valid
-    ? "₹" + (+quantity * panels * rate).toLocaleString("en-IN")
-    : "Check quantity and duration";
+export function SimpleContact({ quote = false }: { quote?: boolean }) {
   return (
-    <>
-      <section id="quote" className="split dark">
-        <div>
-          <small>Campaign calculator</small>
-          <h2>Plan your campaign.</h2>
-          <p>
-            ₹{rate} per panel per carton. Audience, city and duration inform the
-            final quote, not this estimate.
-          </p>
-          {valid && (
-            <div className="cost-line">
-              {(+quantity).toLocaleString("en-IN")} cartons × {panels}{" "}
-              {panels === 1 ? "panel" : "panels"} × ₹{rate}
-            </div>
-          )}
-          <h3 aria-live="polite">{price}</h3>Indicative only · Subject to
-          confirmation
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setType(types[0]);
-            setRequested(true);
-            location.hash = "contact";
-          }}
-        >
-          <label>
-            Target audience
-            <select
-              value={audience}
-              onChange={(e) => setAudience(e.target.value)}
-            >
-              {venues.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            City
-            <input
-              required
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-          </label>
-          <label>
-            Cartons
-            <input
-              required
-              type="number"
-              min="1"
-              max="10000000"
-              value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
-            />
-          </label>
-          <label>
-            Advertising panels
-            <select value={panels} onChange={(e) => setPanels(+e.target.value)}>
-              {[1, 2, 3, 4].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Duration (days)
-            <input
-              type="number"
-              required
-              min="1"
-              max="10000000"
-              value={days}
-              onChange={(e) => setDays(e.target.value)}
-            />
-          </label>
-          <button className="pill wide">
-            Request Detailed Quote <ArrowUpRight />
-          </button>
-        </form>
-      </section>
-      <section id="contact" className="split">
-        <div>
-          <small>Enquiries</small>
-          <h2>Let’s talk.</h2>
-          {requested && type === types[0] && (
-            <p className="brief">
-              <b>{price}</b>
-              <br />
-              {audience} · {city}
-              <br />
-              {Number(quantity).toLocaleString("en-IN")} cartons · {panels}{" "}
-              {panels === 1 ? "panel" : "panels"} · {days} days
-              <br />
-              <a href="#quote">Edit estimate</a>
-            </p>
-          )}
-          <p>
-            Open a draft in your email app, review it and press send there. No
-            email app? Write directly to <a href={"mailto:" + email}>{email}</a>
-            .
-          </p>
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const body =
-              Array.from(
-                new FormData(e.currentTarget),
-                ([k, v]) => k + ": " + v,
-              ).join("\n") +
-              (type === types[1]
-                ? "\nVenue: " + audience
-                : type === types[0] && requested
-                  ? "\n" +
-                    audience +
-                    ", " +
-                    panels +
-                    " panel(s), " +
-                    days +
-                    " days. Estimate: " +
-                    price
-                  : "");
-            location.href =
-              "mailto:" +
-              email +
-              "?subject=" +
-              encodeURIComponent("SipNShow: " + type) +
-              "&body=" +
-              encodeURIComponent(body);
-          }}
-        >
-          <label>
-            Full name
-            <input required pattern=".*\S.*" name="Name" />
-          </label>
-          <label>
-            Company name
-            <input name="Company" />
-          </label>
-          <label>
-            Email
-            <input required type="email" name="Email" />
-          </label>
-          <label>
-            Phone number
-            <input
-              required
-              type="tel"
-              pattern="[+]?[0-9]( *[0-9]){7,14}"
-              name="Phone"
-            />
-          </label>
-          <label>
-            City
-            <input
-              required
-              pattern=".*\S.*"
-              name="City"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-          </label>
-          <label>
-            Estimated quantity
-            <input
-              required={type === types[0]}
-              type="number"
-              min="1"
-              max="10000000"
-              name="Quantity"
-              placeholder="If known"
-              value={type === types[0] ? quantity : partnerQty}
-              onChange={(e) =>
-                type === types[0]
-                  ? setQuantity(e.target.value)
-                  : setPartnerQty(e.target.value)
-              }
-            />
-          </label>
-          <label className="wide">
-            Enquiry type
-            <select
-              name="Enquiry"
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-            >
-              {types.map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          {type === types[1] && (
-            <label className="wide">
-              Venue
-              <select
-                value={audience}
-                onChange={(e) => setAudience(e.target.value)}
-              >
-                {venues.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          <label className="wide">
-            Message
-            <textarea name="Message" maxLength={600} />
-          </label>
-          <button className="pill wide">
-            Open email draft <ArrowUpRight />
-          </button>
-        </form>
-      </section>
-    </>
+    <section id="contact" className="split">
+      <div>
+        <small>{quote ? "Campaign enquiries" : "Enquiries"}</small>
+        <h2>{quote ? "Request a quotation" : "Let's talk."}</h2>
+        <p>
+          {quote ? "Tell us where and when you need cartons." : "Ask anything about SipNShow."} Your message will open in your default
+          email app so you can review it before sending.
+          {" "}<a href={"mailto:" + email}>{email}</a>
+        </p>
+      </div>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const city = new URLSearchParams(location.search).get("city");
+          if (!quote && city) form.set("Pilot city", city.slice(0, 60));
+          const body = Array.from(
+            form,
+            ([key, value]) => key + ": " + value,
+          ).join("\n");
+          location.href =
+            "mailto:" +
+            email +
+            "?subject=" +
+            encodeURIComponent(quote ? "SipNShow quote request" : "SipNShow enquiry") +
+            "&body=" +
+            encodeURIComponent(body);
+        }}
+      >
+        <label>
+          Your name
+          <input required name="Name" autoComplete="name" />
+        </label>
+        <label>
+          Your email
+          <input required type="email" name="Email" autoComplete="email" />
+        </label>
+        {quote && (
+          <>
+            <label>City<input name="City" required maxLength={60} /></label>
+            <label>Carton quantity<input name="Cartons" type="number" min="1" step="1" required /></label>
+            <label>Venue<select name="Venue">{venues.map(v => <option key={v}>{v}</option>)}<option>Other</option></select></label>
+            <label>Preferred date<input name="Date" type="date" /></label>
+          </>
+        )}
+        <label className="wide">
+          {quote ? "Campaign requirements" : "Your question"}
+          <textarea required name="Message" maxLength={1200} />
+        </label>
+        <button className="pill wide" type="submit">
+          Open email draft <ArrowUpRight />
+        </button>
+      </form>
+    </section>
   );
 }

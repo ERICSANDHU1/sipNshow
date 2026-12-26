@@ -1,4 +1,7 @@
 ﻿"use client";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, Rotate3D } from "lucide-react";
+import { views } from "@/data/pages";
 import { sceneLoading } from "@/data/site";
 import dynamic from "next/dynamic";
 
@@ -28,14 +31,23 @@ export class SceneBoundary extends Component<{
   }
 }
 
-export default function Showcase({ children }: { children: ReactNode }) {
+export default function Showcase({ children, standalone = false }: { children: ReactNode; standalone?: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
-  const motion = useRef({ turn: 0, recede: 0, reduced: false });
+  const motion = useRef({ view: 0, turn: 0, recede: 0, reduced: false });
   const drag = useRef<number | null>(null);
   const [mode, setMode] = useState<"loading" | "scene" | "fallback">(
     "loading",
   );
   const [story, setStory] = useState(0);
+
+  const [view, setView] = useState(0);
+  function select(index: number) {
+    const next = (index + views.length) % views.length;
+    motion.current.view = next;
+    motion.current.turn = 0;
+    setView(next);
+    stage.current?.dispatchEvent(new Event("pose"));
+  }
 
   const ready = useCallback(() => setMode("scene"), []);
   const failed = useCallback(() => setMode("fallback"), []);
@@ -47,13 +59,13 @@ export default function Showcase({ children }: { children: ReactNode }) {
       motion.current.reduced = media.matches;
       const distance = el.offsetHeight - el.firstElementChild!.clientHeight;
       const offset =
-        active && !media.matches
+        active && !standalone && !media.matches
           ? Math.min(0, window.innerHeight - el.firstElementChild!.clientHeight)
           : 0;
       el.style.setProperty("--pin", offset + "px");
       const top = el.getBoundingClientRect().top - offset;
       const p =
-        media.matches || !active || distance <= 0
+        standalone || media.matches || !active || distance <= 0
           ? 0
           : Math.max(0, Math.min(1, -top / distance));
       setStory(p);
@@ -72,7 +84,7 @@ export default function Showcase({ children }: { children: ReactNode }) {
       media.removeEventListener("change", update);
       window.removeEventListener("scroll", update);
     };
-  }, [active]);
+  }, [active, standalone]);
   function rotate(amount: number) {
     motion.current.turn += amount;
     stage.current?.dispatchEvent(new Event("pose"));
@@ -128,9 +140,29 @@ export default function Showcase({ children }: { children: ReactNode }) {
               </div>
             )}
           </div>
+          {mode === "fallback" && (
+            <div className="photo-proof">
+              <Image src="/photo8.jpeg" fill unoptimized alt="SipNShow carton prototypes" />
+            </div>
+          )}
+          {active && (
+            <div className="view-controls">
+              <div>
+                <button aria-label="Previous view" onClick={() => select(view - 1)}><ArrowLeft /></button>
+                <Rotate3D size={16} /> 3D concepts · Drag
+                <button aria-label="Next view" onClick={() => select(view + 1)}><ArrowRight /></button>
+              </div>
+              <div>
+                {views.map(([label], i) => (
+                  <button key={label} aria-pressed={view === i} onClick={() => select(i)}>{label}</button>
+                ))}
+              </div>
+              <span aria-live="polite" className={!standalone && !view ? "sr-only" : undefined}>{views[view][1]}</span>
+            </div>
+          )}
           <div className="intro-copy">{children}</div>
         </div>
-        <Layers progress={story} active={active} />
+        {!standalone && <Layers progress={story} active={active} />}
       </div>
     </div>
   );

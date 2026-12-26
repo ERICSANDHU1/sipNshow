@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { layers, stories } from "@/data/site";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
@@ -243,7 +244,7 @@ export function Editions() {
               </div>
             </dl>
           )}
-          <a href="#design">Design your carton ↗</a>
+          <Link href="/design-your-carton">Design your carton ↗</Link>
         </div>
         {size && (
           <strong className="volume">
@@ -273,16 +274,7 @@ export function Editions() {
               aria-pressed={index === i}
               onClick={() => {
                 choose(i);
-                const el = root.current!;
-                if (!manual)
-                  window.scrollTo({
-                    top:
-                      scrollY +
-                      el.getBoundingClientRect().top +
-                      (el.offsetHeight - el.firstElementChild!.clientHeight) *
-                        ((i + 1) / 5 + 0.08),
-                    behavior: "instant",
-                  });
+                setManual(true);
               }}
             >
               {label}
